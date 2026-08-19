@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>给你的一封信</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: #fff8f0;
+            min-height: 100vh;
+            padding: 30px 20px;
+            color: #5a4a3a;
+            line-height: 1.8;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* 背景装饰小点 */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(#f0e0d0 1px, transparent 1px);
+            background-size: 20px 20px;
+            opacity: 0.5;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .container {
+            max-width: 520px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 小狗插画区域 */
+        .dog-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .dog-svg {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto;
+        }
+
+        .heart {
+            animation: beat 1.5s ease-in-out infinite;
+        }
+
+        @keyframes beat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* 信纸 */
+        .letter {
+            background: #fffdf9;
+            border: 2px solid #e8d8c8;
+            border-radius: 12px;
+            padding: 35px 28px;
+            position: relative;
+            box-shadow: 0 8px 30px rgba(180, 150, 120, 0.15);
+        }
+
+        .letter::before {
+            content: "";
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            right: 8px;
+            bottom: 8px;
+            border: 1px dashed #e0d0c0;
+            border-radius: 8px;
+            pointer-events: none;
+        }
+
+        .letter-title {
+            text-align: center;
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            color: #8b6b4b;
+            letter-spacing: 2px;
+            border-bottom: 1px solid #f0e6dc;
+            padding-bottom: 15px;
+        }
+
+        .letter-content {
+            font-size: 16px;
+            text-indent: 2em;
+            margin-bottom: 30px;
+            min-height: 200px;
+            white-space: pre-wrap;
+        }
+
+        .letter-footer {
+            text-align: right;
+            font-size: 15px;
+            color: #9a8570;
+        }
+
+        .letter-footer .signature {
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        /* 编辑按钮 */
+        .edit-btn-wrapper {
+            text-align: center;
+            margin-top: 25px;
+        }
+
+        .edit-btn {
+            background: transparent;
+            border: 1px solid #d4c4b0;
+            color: #a08870;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .edit-btn:hover {
+            background: #f5ebe0;
+            color: #8b6b4b;
+        }
+
+        /* 编辑面板 */
+        .edit-panel {
+            display: none;
+            margin-top: 20px;
+            background: #fff;
+            border: 1px solid #e8d8c8;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .edit-panel.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .edit-item {
+            margin-bottom: 15px;
+        }
+
+        .edit-item label {
+            display: block;
+            font-size: 13px;
+            color: #9a8570;
+            margin-bottom: 5px;
+        }
+
+        .edit-item input,
+        .edit-item textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #e0d0c0;
+            border-radius: 6px;
+            font-size: 15px;
+            font-family: inherit;
+            color: #5a4a3a;
+            background: #fdfaf6;
+            outline: none;
+            resize: vertical;
+        }
+
+        .edit-item input:focus,
+        .edit-item textarea:focus {
+            border-color: #d4b896;
+            background: #fff;
+        }
+
+        .edit-item textarea {
+            min-height: 120px;
+            line-height: 1.6;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 10px;
+        }
+
+        .btn {
+            padding: 8px 18px;
+            border-radius: 6px;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-save {
+            background: #c8a27c;
+            color: #fff;
+        }
+
+        .btn-save:hover {
+            background: #b8926c;
+        }
+
+        .btn-cancel {
+            background: #f0e6dc;
+            color: #8b7355;
+        }
+
+        .btn-cancel:hover {
+            background: #e6dcd0;
+        }
+
+        /* 底部小狗爪印 */
+        .paw-footer {
+            text-align: center;
+            margin-top: 30px;
+            opacity: 0.4;
+        }
+
+        .paw-footer svg {
+            width: 30px;
+            height: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 顶部小狗 -->
+        <div class="dog-header">
+            <svg class="dog-svg" viewBox="0 0 120 120" fill="none" stroke="#8b6b4b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <!-- 耳朵 -->
+                <path d="M30 45 Q20 30 25 55" />
+                <path d="M90 45 Q100 30 95 55" />
+                <!-- 头 -->
+                <ellipse cx="60" cy="55" rx="32" ry="28" />
+                <!-- 眼睛 -->
+                <circle cx="48" cy="52" r="2.5" fill="#8b6b4b" />
+                <circle cx="72" cy="52" r="2.5" fill="#8b6b4b" />
+                <!-- 鼻子 -->
+                <ellipse cx="60" cy="62" rx="4" ry="3" fill="#8b6b4b" />
+                <!-- 嘴巴 -->
+                <path d="M60 65 Q56 70 52 68" />
+                <path d="M60 65 Q64 70 68 68" />
+                <!-- 腮红 -->
+                <circle cx="40" cy="62" r="4" stroke="#e8a0a0" fill="#f8e0e0" stroke-width="1" />
+                <circle cx="80" cy="62" r="4" stroke="#e8a0a0" fill="#f8e0e0" stroke-width="1" />
+                <!-- 爱心 -->
+                <g class="heart" transform="translate(60, 25)">
+                    <path d="M0 3 C-3 -2 -8 0 -5 5 C-3 8 0 10 0 10 C0 10 3 8 5 5 C8 0 3 -2 0 3" fill="#e88080" stroke="none" />
+                </g>
+                <!-- 身体部分 -->
+                <path d="M35 80 Q30 95 40 100 L80 100 Q90 95 85 80" />
+                <!-- 尾巴 -->
+                <path d="M85 85 Q95 80 92 90" />
+            </svg>
+        </div>
+
+        <!-- 信纸 -->
+        <div class="letter">
+            <div class="letter-title" id="title">给亲爱的你</div>
+            <div class="letter-content" id="content">见字如面。
+
+不知道你现在在做什么，写下这封信的时候，我很想你。
+
+和你在一起的每一天都很开心，你就像小太阳一样温暖着我。谢谢你出现在我的生命里，谢谢你包容我的小脾气，谢谢你给我那么多的爱。
+
+以后的路，我们还要一起走。
+
+我爱你。</div>
+            <div class="letter-footer">
+                <div class="signature" id="signature">爱你的人</div>
+                <div class="date" id="date">2026年8月20日</div>
+            </div>
+        </div>
+
+        <!-- 编辑按钮 -->
+        <div class="edit-btn-wrapper">
+            <button class="edit-btn" id="editBtn">✏️ 编辑信件</button>
+        </div>
+
+        <!-- 编辑面板 -->
+        <div class="edit-panel" id="editPanel">
+            <div class="edit-item">
+                <label>信件标题</label>
+                <input type="text" id="inputTitle" placeholder="输入标题">
+            </div>
+            <div class="edit-item">
+                <label>信件正文</label>
+                <textarea id="inputContent" placeholder="写下你想说的话..."></textarea>
+            </div>
+            <div class="edit-item">
+                <label>落款</label>
+                <input type="text" id="inputSignature" placeholder="你的名字">
+            </div>
+            <div class="edit-item">
+                <label>日期</label>
+                <input type="text" id="inputDate" placeholder="日期">
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-cancel" id="cancelBtn">取消</button>
+                <button class="btn btn-save" id="saveBtn">保存</button>
+            </div>
+        </div>
+
+        <!-- 底部爪印 -->
+        <div class="paw-footer">
+            <svg viewBox="0 0 30 30" fill="#8b6b4b">
+                <ellipse cx="15" cy="18" rx="6" ry="5" />
+                <circle cx="9" cy="10" r="3" />
+                <circle cx="21" cy="10" r="3" />
+                <circle cx="12" cy="7" r="2.5" />
+                <circle cx="18" cy="7" r="2.5" />
+            </svg>
+        </div>
+    </div>
+
+    <script>
+        // 元素获取
+        const titleEl = document.getElementById('title');
+        const contentEl = document.getElementById('content');
+        const signatureEl = document.getElementById('signature');
+        const dateEl = document.getElementById('date');
+        
+        const editBtn = document.getElementById('editBtn');
+        const editPanel = document.getElementById('editPanel');
+        const inputTitle = document.getElementById('inputTitle');
+        const inputContent = document.getElementById('inputContent');
+        const inputSignature = document.getElementById('inputSignature');
+        const inputDate = document.getElementById('inputDate');
+        const saveBtn = document.getElementById('saveBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+
+        // 存储key
+        const STORAGE_KEY = 'couple_letter_content';
+
+        // 加载保存的内容
+        function loadContent() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    const data = JSON.parse(saved);
+                    if (data.title) titleEl.textContent = data.title;
+                    if (data.content) contentEl.textContent = data.content;
+                    if (data.signature) signatureEl.textContent = data.signature;
+                    if (data.date) dateEl.textContent = data.date;
+                } catch(e) {
+                    console.error('加载失败', e);
+                }
+            }
+        }
+
+        // 打开编辑面板
+        editBtn.addEventListener('click', () => {
+            // 填充当前内容
+            inputTitle.value = titleEl.textContent;
+            inputContent.value = contentEl.textContent;
+            inputSignature.value = signatureEl.textContent;
+            inputDate.value = dateEl.textContent;
+            
+            editPanel.classList.toggle('show');
+        });
+
+        // 取消编辑
+        cancelBtn.addEventListener('click', () => {
+            editPanel.classList.remove('show');
+        });
+
+        // 保存内容
+        saveBtn.addEventListener('click', () => {
+            const title = inputTitle.value.trim() || '给亲爱的你';
+            const content = inputContent.value.trim() || '见字如面。';
+            const signature = inputSignature.value.trim() || '爱你的人';
+            const date = inputDate.value.trim() || new Date().toLocaleDateString('zh-CN');
+
+            // 更新显示
+            titleEl.textContent = title;
+            contentEl.textContent = content;
+            signatureEl.textContent = signature;
+            dateEl.textContent = date;
+
+            // 保存到本地
+            const data = { title, content, signature, date };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+
+            // 关闭编辑面板
+            editPanel.classList.remove('show');
+        });
+
+        // 初始化
+        loadContent();
+
+        // 如果没有日期，自动填充今天
+        if (!dateEl.textContent || dateEl.textContent === '') {
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = today.getMonth() + 1;
+            const day = today.getDate();
+            dateEl.textContent = `${year}年${month}月${day}日`;
+        }
+    </script>
+</body>
+</html>
